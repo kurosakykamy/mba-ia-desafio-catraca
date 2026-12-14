@@ -1,10 +1,10 @@
 {
-  "updatedAt": null,
+  "updatedAt": "2026-12-14",
   "features": {
     "F01": {
       "name": "Plataforma & Harness",
-      "status": "not_started",
-      "latestEvaluationReport": null
+      "status": "done",
+      "latestEvaluationReport": "docs/features/F01-plataforma/evaluations/eval-01.md"
     },
     "F02": {
       "name": "Eventos & Área do Organizador",
