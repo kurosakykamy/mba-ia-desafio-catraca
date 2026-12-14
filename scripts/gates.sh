@@ -29,6 +29,7 @@ for _ in $(seq 1 30); do
 done
 [ "$ready" = true ] || fail "postgres de teste nao ficou pronto"
 
+export TZ="America/Sao_Paulo"
 export DATABASE_URL="postgres://catraca:catraca@localhost:5433/catraca"
 export PARTNER_API_KEY="catraca_partner_dev_key"
 export SESSION_SECRET="dev-only-session-secret-change-me-please-32chars"

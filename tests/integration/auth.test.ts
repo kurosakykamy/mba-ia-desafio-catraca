@@ -74,7 +74,7 @@ describe("guarda de papel da area de organizador", () => {
     await app.close();
   });
 
-  it("organizador da seed acessa /organizer e ve o proprio id", async () => {
+  it("organizador da seed acessa /organizer e ve a propria lista de eventos", async () => {
     await seed();
     const app = await buildApp();
 
@@ -96,9 +96,7 @@ describe("guarda de papel da area de organizador", () => {
       headers: { cookie },
     });
     expect(res.statusCode).toBe(200);
-    const body = res.json<{ ok: boolean; organizerId: string }>();
-    expect(body.ok).toBe(true);
-    expect(body.organizerId).toEqual(expect.any(String));
+    expect(res.body).toContain("Meus eventos");
 
     await app.close();
   });
