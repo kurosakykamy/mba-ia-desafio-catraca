@@ -19,6 +19,12 @@ import {
   reaisStrToCents,
   toDatetimeLocalValue,
 } from "../web/format.js";
+import { resolveCheckinMessage } from "../domain/checkin.js";
+import { getTicketByCode, markCheckedIn } from "../domain/tickets.js";
+
+interface CheckinBody {
+  code?: string;
+}
 
 interface EventFormBody {
   name?: string;
@@ -110,7 +116,21 @@ ${
   );
 }
 
-function managementPage(event: Event, errors?: string[]): string {
+function checkinSection(eventId: string, lastMessage?: string): string {
+  return `<section>
+  <h2>Check-in</h2>
+  ${lastMessage ? `<p role="status">${escapeHtml(lastMessage)}</p>` : ""}
+  <form method="post" action="/organizer/events/${eventId}/checkin">
+    <label>Código <input name="code" required /></label>
+    <button type="submit">Validar</button>
+  </form>
+</section>`;
+}
+
+function managementPage(
+  event: Event,
+  options?: { errors?: string[]; checkinMessage?: string },
+): string {
   return page(
     event.name,
     `<h1>${escapeHtml(event.name)}</h1>
@@ -133,10 +153,11 @@ ${
           capacity: event.capacity,
           priceReais: centsToReaisStr(event.priceCents),
         },
-        errors,
+        errors: options?.errors,
       })
     : "<p>Evento cancelado — não pode ser editado.</p>"
-}`,
+}
+${checkinSection(event.id, options?.checkinMessage)}`,
   );
 }
 
@@ -242,7 +263,7 @@ export async function organizerRoutes(app: FastifyInstance): Promise<void> {
           await reply
             .code(422)
             .type("text/html")
-            .send(managementPage(existing!, err.issues));
+            .send(managementPage(existing!, { errors: err.issues }));
           return;
         }
         throw err;
@@ -274,6 +295,42 @@ export async function organizerRoutes(app: FastifyInstance): Promise<void> {
         }
         throw err;
       }
+    },
+  );
+
+  app.post<{ Params: { id: string }; Body: CheckinBody }>(
+    "/organizer/events/:id/checkin",
+    { preHandler: (req, reply) => requireRole("organizer", req, reply) },
+    async (request, reply) => {
+      const event = await getEventForOrganizer(
+        request.params.id,
+        request.currentUser!.id,
+      );
+      if (!event) {
+        await reply.code(404).send({ error: "not_found" });
+        return;
+      }
+
+      const ticket = await getTicketByCode(request.body.code ?? "");
+      const outcome = resolveCheckinMessage({
+        eventId: event.id,
+        eventStatus: event.status,
+        ticket: ticket
+          ? {
+              eventId: ticket.eventId,
+              status: ticket.status,
+              checkedIn: ticket.checkedIn,
+            }
+          : null,
+      });
+
+      if (outcome.granted) {
+        await markCheckedIn(ticket!.id);
+      }
+
+      await reply
+        .type("text/html")
+        .send(managementPage(event, { checkinMessage: outcome.message }));
     },
   );
 }
