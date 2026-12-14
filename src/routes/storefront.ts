@@ -116,8 +116,11 @@ export async function storefrontRoutes(app: FastifyInstance): Promise<void> {
     "/events/:id/purchase",
     { preHandler: (req, reply) => requireRole("participant", req, reply) },
     async (request, reply) => {
+      // Nao pre-filtra por status: purchaseTicket relê o evento com FOR UPDATE dentro da
+      // própria transação e é a única fonte da verdade sobre disponibilidade (evita checar o
+      // status duas vezes, com nomes de erro inconsistentes entre as duas checagens).
       const event = await getEventById(request.params.id);
-      if (!event || event.status !== "published") {
+      if (!event) {
         await reply.code(404).send({ error: "event_not_found" });
         return;
       }
@@ -130,16 +133,17 @@ export async function storefrontRoutes(app: FastifyInstance): Promise<void> {
         participantId: request.currentUser!.id,
       });
 
+      if (result.kind === "event_not_available") {
+        await reply.code(404).send({ error: "event_not_available" });
+        return;
+      }
+
       const seats = await availableSeats(event);
       if (result.kind === "invalid_request") {
         await reply
           .code(422)
           .type("text/html")
           .send(eventDetailPage(event, seats, true, result.issues.join("; ")));
-        return;
-      }
-      if (result.kind === "event_not_available") {
-        await reply.code(404).send({ error: "event_not_available" });
         return;
       }
       if (result.kind === "sold_out") {
