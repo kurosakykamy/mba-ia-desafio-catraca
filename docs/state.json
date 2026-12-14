@@ -8,8 +8,8 @@
     },
     "F02": {
       "name": "Eventos & Área do Organizador",
-      "status": "not_started",
-      "latestEvaluationReport": null
+      "status": "done",
+      "latestEvaluationReport": "docs/features/F02-eventos/evaluations/eval-01.md"
     },
     "F03": {
       "name": "Compra, Vagas & Gateway",
