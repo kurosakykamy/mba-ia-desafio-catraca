@@ -26,8 +26,10 @@ comandos). Se `make` estiver disponível, `make up`/`make down`/`make gates` faz
 avaliador só tem Linux/macOS, Docker, Git e Node.js LTS garantidos, **não `make`**, por isso os
 comandos canônicos documentados são os `npm run`.
 
-_Status: implementado e verificado em F01 — Plataforma & Harness (ver
-`docs/features/F01-plataforma/`). `docs/state.json` tem o progresso real por feature._
+_Status: as 6 features do PRD (F01–F06) estão implementadas, avaliadas independentemente e
+concluídas — ver `docs/state.json` para o status e o relatório mais recente de cada uma. O Fluxo
+do avaliador (passos 1–17) foi executado de ponta a ponta contra um clone limpo da `main` e
+passou integralmente._
 
 ## Mapa dos artefatos
 
