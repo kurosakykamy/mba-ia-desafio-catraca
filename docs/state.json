@@ -13,8 +13,8 @@
     },
     "F03": {
       "name": "Compra, Vagas & Gateway",
-      "status": "not_started",
-      "latestEvaluationReport": null
+      "status": "done",
+      "latestEvaluationReport": "docs/features/F03-compra/evaluations/eval-01.md"
     },
     "F04": {
       "name": "API de Parceiros",
