@@ -1,5 +1,5 @@
 import type { Executor } from "../db/pool.js";
-import { pool } from "../db/pool.js";
+import { pool, withTransaction } from "../db/pool.js";
 import { newId } from "./ids.js";
 
 export type EventStatus = "draft" | "published" | "cancelled";
@@ -44,6 +44,12 @@ export class NotDraftError extends Error {
 export class EventCancelledError extends Error {
   constructor() {
     super("cancelled events cannot be edited or republished");
+  }
+}
+
+export class NotPublishedError extends Error {
+  constructor() {
+    super("only published events can be cancelled");
   }
 }
 
@@ -242,4 +248,42 @@ export async function publishEvent(
     [id, organizerId],
   );
   return mapRow(rows[0]);
+}
+
+// Cancelamento e irreversivel e sincrono: tudo numa unica transacao, para que "em ate 10
+// segundos" (R11) seja trivialmente verdadeiro. Resposta tardia do worker de pagamentos (F03)
+// nao reabre nada porque o UPDATE condicional dele (WHERE status = 'pending') ja nao encontra
+// mais nenhum ticket pendente depois daqui.
+export async function cancelEvent(
+  id: string,
+  organizerId: string,
+): Promise<Event> {
+  return withTransaction(async (client) => {
+    const { rows } = await client.query(
+      "SELECT * FROM events WHERE id = $1 AND organizer_id = $2 FOR UPDATE",
+      [id, organizerId],
+    );
+    const existing = rows[0] ? mapRow(rows[0]) : null;
+    if (!existing) throw new NotFoundError();
+    if (existing.status === "cancelled") throw new EventCancelledError();
+    if (existing.status !== "published") throw new NotPublishedError();
+
+    await client.query("UPDATE events SET status = 'cancelled' WHERE id = $1", [
+      id,
+    ]);
+    await client.query(
+      "UPDATE tickets SET status = 'refunded' WHERE event_id = $1 AND status = 'confirmed'",
+      [id],
+    );
+    await client.query(
+      "UPDATE tickets SET status = 'cancelled' WHERE event_id = $1 AND status = 'pending'",
+      [id],
+    );
+
+    const { rows: updated } = await client.query(
+      "SELECT * FROM events WHERE id = $1",
+      [id],
+    );
+    return mapRow(updated[0]);
+  });
 }

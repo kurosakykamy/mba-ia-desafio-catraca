@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import {
   CapacityBelowOccupiedError,
+  cancelEvent,
   createEvent,
   editEvent,
   EventCancelledError,
@@ -8,10 +9,12 @@ import {
   listEventsForOrganizer,
   NotDraftError,
   NotFoundError,
+  NotPublishedError,
   publishEvent,
   ValidationError,
   type Event,
 } from "../domain/events.js";
+import { getDashboard, type Dashboard } from "../domain/dashboard.js";
 import { requireRole } from "../web/session.js";
 import { escapeHtml, page } from "../web/html.js";
 import {
@@ -127,8 +130,23 @@ function checkinSection(eventId: string, lastMessage?: string): string {
 </section>`;
 }
 
+function dashboardSection(dashboard: Dashboard): string {
+  return `<section>
+  <h2>Painel</h2>
+  <ul>
+    <li>Confirmados: ${dashboard.confirmed}</li>
+    <li>Pendentes: ${dashboard.pending}</li>
+    <li>Check-ins: ${dashboard.checkins}</li>
+    <li>Vagas disponíveis: ${dashboard.availableSeats}</li>
+    <li>Receita: R$ ${centsToReaisStr(dashboard.revenueCents)}</li>
+    <li>Estornados: ${dashboard.refunded}</li>
+  </ul>
+</section>`;
+}
+
 function managementPage(
   event: Event,
+  dashboard: Dashboard,
   options?: { errors?: string[]; checkinMessage?: string },
 ): string {
   return page(
@@ -138,6 +156,11 @@ function managementPage(
 ${
   event.status === "draft"
     ? `<form method="post" action="/organizer/events/${event.id}/publish"><button type="submit">Publicar</button></form>`
+    : ""
+}
+${
+  event.status === "published"
+    ? `<form method="post" action="/organizer/events/${event.id}/cancel" onsubmit="return confirm('Cancelar é irreversível. Confirmar?')"><button type="submit">Cancelar evento</button></form>`
     : ""
 }
 ${
@@ -157,7 +180,8 @@ ${
       })
     : "<p>Evento cancelado — não pode ser editado.</p>"
 }
-${checkinSection(event.id, options?.checkinMessage)}`,
+${checkinSection(event.id, options?.checkinMessage)}
+${dashboardSection(dashboard)}`,
   );
 }
 
@@ -227,7 +251,8 @@ export async function organizerRoutes(app: FastifyInstance): Promise<void> {
         await reply.code(404).send({ error: "not_found" });
         return;
       }
-      await reply.type("text/html").send(managementPage(event));
+      const dashboard = await getDashboard(event);
+      await reply.type("text/html").send(managementPage(event, dashboard));
     },
   );
 
@@ -260,10 +285,11 @@ export async function organizerRoutes(app: FastifyInstance): Promise<void> {
             request.params.id,
             request.currentUser!.id,
           );
+          const dashboard = await getDashboard(existing!);
           await reply
             .code(422)
             .type("text/html")
-            .send(managementPage(existing!, { errors: err.issues }));
+            .send(managementPage(existing!, dashboard, { errors: err.issues }));
           return;
         }
         throw err;
@@ -291,6 +317,33 @@ export async function organizerRoutes(app: FastifyInstance): Promise<void> {
           err instanceof NotDraftError
         ) {
           await reply.code(409).send({ error: "not_publishable" });
+          return;
+        }
+        throw err;
+      }
+    },
+  );
+
+  app.post<{ Params: { id: string } }>(
+    "/organizer/events/:id/cancel",
+    { preHandler: (req, reply) => requireRole("organizer", req, reply) },
+    async (request, reply) => {
+      try {
+        const event = await cancelEvent(
+          request.params.id,
+          request.currentUser!.id,
+        );
+        await reply.redirect(`/organizer/events/${event.id}`);
+      } catch (err) {
+        if (err instanceof NotFoundError) {
+          await reply.code(404).send({ error: "not_found" });
+          return;
+        }
+        if (
+          err instanceof EventCancelledError ||
+          err instanceof NotPublishedError
+        ) {
+          await reply.code(409).send({ error: "not_cancellable" });
           return;
         }
         throw err;
@@ -328,9 +381,12 @@ export async function organizerRoutes(app: FastifyInstance): Promise<void> {
         await markCheckedIn(ticket!.id);
       }
 
+      const dashboard = await getDashboard(event);
       await reply
         .type("text/html")
-        .send(managementPage(event, { checkinMessage: outcome.message }));
+        .send(
+          managementPage(event, dashboard, { checkinMessage: outcome.message }),
+        );
     },
   );
 }
