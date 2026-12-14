@@ -1,0 +1,21 @@
+name: catraca-test
+
+# Disposable Postgres for `make gates`. Separate project name and port from compose.yml so it
+# never collides with (or gets torn down by) the dev stack started by `make up`. Tests run as a
+# native Node process (vitest) against this database — no `app` service needed here.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+      POSTGRES_DB: catraca
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catraca -d catraca"]
+      interval: 1s
+      timeout: 2s
+      retries: 30

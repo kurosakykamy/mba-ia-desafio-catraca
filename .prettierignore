@@ -1,0 +1,11 @@
+dist/
+node_modules/
+package-lock.json
+
+# Ferramentas de planejamento locais (fora do git, ver .git/info/exclude) — fora do escopo do
+# formatador do produto.
+openspec/
+.claude/
+
+# Relatórios de avaliação são imutáveis uma vez commitados — o formatador nunca os toca.
+docs/features/**/evaluations/**
