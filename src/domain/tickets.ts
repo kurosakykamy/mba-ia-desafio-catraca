@@ -56,6 +56,26 @@ export async function getTicketById(
   return rows[0] ? mapRow(rows[0]) : null;
 }
 
+export async function getTicketByCode(
+  code: string,
+  db: Executor = pool,
+): Promise<Ticket | null> {
+  const { rows } = await db.query("SELECT * FROM tickets WHERE code = $1", [
+    code,
+  ]);
+  return rows[0] ? mapRow(rows[0]) : null;
+}
+
+export async function markCheckedIn(
+  id: string,
+  db: Executor = pool,
+): Promise<void> {
+  await db.query(
+    "UPDATE tickets SET checked_in = true, checked_in_at = now() WHERE id = $1",
+    [id],
+  );
+}
+
 export async function listTicketsForParticipant(
   participantId: string,
   db: Executor = pool,
