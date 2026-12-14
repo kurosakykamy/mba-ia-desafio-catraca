@@ -28,8 +28,8 @@
     },
     "F06": {
       "name": "Painel & Cancelamento",
-      "status": "not_started",
-      "latestEvaluationReport": null
+      "status": "done",
+      "latestEvaluationReport": "docs/features/F06-painel-cancelamento/evaluations/eval-01.md"
     }
   }
 }
