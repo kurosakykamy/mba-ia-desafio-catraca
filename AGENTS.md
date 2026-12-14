@@ -15,15 +15,19 @@ fora do git** (ver Regras do projeto).
 ## Comandos
 
 ```bash
-make up      # sobe tudo a partir de clone limpo, com a seed carregada — sem nenhum outro passo
-make down    # derruba tudo que a subida iniciou (nenhuma porta responde, docker ps limpo)
-make gates   # roda lint, typecheck e testes automatizados, inclusive a rajada de concorrência
+npm run up      # sobe tudo a partir de clone limpo, com a seed carregada — sem nenhum outro passo
+npm run down    # derruba tudo que a subida iniciou (nenhuma porta responde, docker ps limpo)
+npm run gates   # roda lint, typecheck, format:check e testes automatizados, inclusive a rajada de concorrência
 ```
 
-Aliases equivalentes em `npm run up|down|gates`. Pré-requisitos: Docker, Git, Node.js LTS.
+Pré-requisitos: Docker, Git, Node.js LTS (`npm` já vem com ele — é a única dependência real destes
+comandos). Se `make` estiver disponível, `make up`/`make down`/`make gates` fazem a mesma coisa
+(delegam para os mesmos scripts em `scripts/`) — conveniência, não requisito: a máquina do
+avaliador só tem Linux/macOS, Docker, Git e Node.js LTS garantidos, **não `make`**, por isso os
+comandos canônicos documentados são os `npm run`.
 
-_Status: scripts ainda não escritos (Wave 1 / F01 — Plataforma & Harness). Esta seção descreve o
-contrato final dos comandos; `docs/state.json` tem o progresso real por feature._
+_Status: implementado e verificado em F01 — Plataforma & Harness (ver
+`docs/features/F01-plataforma/`). `docs/state.json` tem o progresso real por feature._
 
 ## Mapa dos artefatos
 

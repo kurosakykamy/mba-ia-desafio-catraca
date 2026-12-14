@@ -8,22 +8,23 @@ Ticketing MVP para eventos pequenos: shows em bar, workshops, meetups.
 
 ## Como rodar
 
-Pré-requisitos: Docker, Git e Node.js LTS.
+Pré-requisitos: Docker, Git e Node.js LTS (`npm` vem junto — é só o que este comando usa).
 
 ```bash
 # subir tudo a partir de um clone limpo, com a seed carregada — sem nenhum outro passo
-make up
+npm run up
 
 # derrubar tudo que a subida iniciou (nenhuma porta responde, nenhum container do projeto continua rodando)
-make down
+npm run down
 
 # rodar os gates do projeto: lint, typecheck, format:check e testes automatizados (unit, integração, concorrência)
-make gates
+npm run gates
 ```
 
-Equivalentes em `npm run up|down|gates`. `make gates` precisa de Node.js 22 no PATH (roda os
-testes nativamente); `make up`/`make down` só precisam de Docker — a aplicação é buildada dentro
-do container.
+Se `make` estiver disponível, `make up`/`make down`/`make gates` fazem exatamente a mesma coisa
+(delegam para os mesmos scripts em `scripts/`) — é só conveniência, não uma dependência adicional.
+`npm run gates` precisa de Node.js 22 no PATH (roda os testes nativamente); `npm run
+up`/`npm run down` só precisam de Docker — a aplicação é buildada dentro do container.
 
 ## Endereços
 
