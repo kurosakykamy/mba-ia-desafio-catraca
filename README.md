@@ -66,7 +66,14 @@ Nenhuma destas credenciais exige configuração — são os defaults de `src/con
 Cada pasta de feature contém `spec.md`, `plan.md`, `contract.md` e `evaluations/eval-NN.md`
 (relatório mais recente aprovando todos os itens do contrato).
 
-**PRs da wave paralela (W4 — F04 ‖ F05):** _TODO, preenchido após o merge._
+**PRs da wave paralela (W4 — F04 ‖ F05):**
+
+- [#1 — feat(F04): API de Parceiros](https://github.com/kurosakykamy/mba-ia-desafio-catraca/pull/1)
+- [#2 — feat(F05): Check-in](https://github.com/kurosakykamy/mba-ia-desafio-catraca/pull/2)
+
+As duas branches foram desenvolvidas em worktrees separadas, com commits intercalados
+(scaffold F04 → scaffold F05 → implementação F04 → implementação F05): o primeiro commit de
+cada PR é anterior ao último commit do outro, conforme o histórico do repositório.
 
 ## Decisões
 

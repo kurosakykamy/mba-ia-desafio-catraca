@@ -18,13 +18,13 @@
     },
     "F04": {
       "name": "API de Parceiros",
-      "status": "not_started",
-      "latestEvaluationReport": null
+      "status": "done",
+      "latestEvaluationReport": "docs/features/F04-api-parceiros/evaluations/eval-01.md"
     },
     "F05": {
       "name": "Check-in",
-      "status": "not_started",
-      "latestEvaluationReport": null
+      "status": "done",
+      "latestEvaluationReport": "docs/features/F05-checkin/evaluations/eval-01.md"
     },
     "F06": {
       "name": "Painel & Cancelamento",
