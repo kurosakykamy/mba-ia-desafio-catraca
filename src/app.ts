@@ -3,6 +3,7 @@ import formbody from "@fastify/formbody";
 import { registerAuth } from "./web/session.js";
 import { authRoutes } from "./routes/auth.js";
 import { organizerRoutes } from "./routes/organizer.js";
+import { storefrontRoutes } from "./routes/storefront.js";
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
@@ -14,6 +15,7 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   await app.register(authRoutes);
   await app.register(organizerRoutes);
+  await app.register(storefrontRoutes);
 
   return app;
 }

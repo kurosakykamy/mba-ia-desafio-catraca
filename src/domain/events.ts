@@ -144,6 +144,24 @@ export async function listEventsForOrganizer(
   return rows.map(mapRow);
 }
 
+export async function listPublishedEvents(
+  db: Executor = pool,
+): Promise<Event[]> {
+  const { rows } = await db.query(
+    "SELECT * FROM events WHERE status = 'published' ORDER BY starts_at ASC",
+  );
+  return rows.map(mapRow);
+}
+
+export async function availableSeats(
+  event: Event,
+  db: Executor = pool,
+): Promise<number> {
+  if (event.status === "cancelled") return 0;
+  const occupied = await occupiedSeats(event.id, db);
+  return Math.max(0, event.capacity - occupied);
+}
+
 export async function getEventForOrganizer(
   id: string,
   organizerId: string,
