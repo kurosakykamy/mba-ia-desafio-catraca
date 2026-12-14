@@ -1,9 +1,9 @@
 export function centsToReaisStr(cents: number): string {
-  return (cents / 100).toFixed(2);
+  return (cents / 100).toFixed(2).replace(".", ",");
 }
 
 export function reaisStrToCents(value: string): number {
-  return Math.round(Number(value) * 100);
+  return Math.round(Number(value.trim().replace(",", ".")) * 100);
 }
 
 function pad(n: number): string {

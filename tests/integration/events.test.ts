@@ -271,7 +271,7 @@ describe("F02 — lotacao e preco na edicao (R03)", () => {
       url: `/organizer/events/${id}`,
       headers: { cookie },
     });
-    expect(page.body).toContain("150.00");
+    expect(page.body).toContain("150,00");
 
     await app.close();
   });
