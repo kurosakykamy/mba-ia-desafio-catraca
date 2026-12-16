@@ -29,7 +29,10 @@ comandos canônicos documentados são os `npm run`.
 _Status: as 6 features do PRD (F01–F06) estão implementadas, avaliadas independentemente e
 concluídas — ver `docs/state.json` para o status e o relatório mais recente de cada uma. O Fluxo
 do avaliador (passos 1–17) foi executado de ponta a ponta contra um clone limpo da `main` e
-passou integralmente._
+passou integralmente. Review do professor de 2026-12-16 apontou que os critérios cross-feature #6
+(F02→F06) e #9 (F03→F06) do PRD não tinham mapeamento em nenhum `contract.md`; corrigido mapeando
+ambos a itens já existentes (`F02-C8`, `F06-C3`), sem criar nem reescrever item de contrato —
+nenhuma feature precisou de reavaliação. Ver `docs/reviews/2026-12-16-review-professor.md`._
 
 ## Mapa dos artefatos
 
@@ -49,9 +52,9 @@ cross-feature estão em `docs/prd.md`.
 
 **Git e ferramentas de planejamento**
 
-- `openspec/` e `.claude/` nunca entram no git. A exclusão vive em `.git/info/exclude` (local,
-  não clonado) e um hook `pre-commit` recusa qualquer commit que os tenha no stage. O
-  `.gitignore` do repositório não os menciona.
+- `openspec/`, `.claude/` e `docs/superpowers/` (planos de correção locais) nunca entram no git.
+  A exclusão vive em `.git/info/exclude` (local, não clonado) e um hook `pre-commit` recusa
+  qualquer commit que os tenha no stage. O `.gitignore` do repositório não os menciona.
 - Nenhum `git commit` ou `git push` acontece sem confirmação explícita do responsável humano
   antes.
 - Relatórios de avaliação são imutáveis: cada reavaliação cria um arquivo novo
@@ -83,6 +86,10 @@ cross-feature estão em `docs/prd.md`.
 - Pelo menos uma wave do PRD (W4: F04 ‖ F05) é implementada em paralelo, em branches/worktrees
   separadas, integrada por dois PRs cujos commits se intercalam no tempo (primeiro commit de
   cada PR anterior ao último commit do outro).
+- Toda aresta do grafo de dependências do PRD precisa de pelo menos uma linha de mapeamento em
+  algum `contract.md` (o apontamento desse mapeamento pode ser um item de contrato já existente,
+  não precisa ser criado um novo). Verificado automaticamente por
+  `tests/unit/cross-feature-mapping.test.ts`, dentro de `npm run gates`.
 
 **Invariantes cross-feature (onde a tentativa anterior falhou — não regredir)**
 
