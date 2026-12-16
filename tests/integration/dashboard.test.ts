@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { buildApp } from "../../src/app.js";
 import { getDashboard } from "../../src/domain/dashboard.js";
 import { purchaseTicket } from "../../src/domain/purchase.js";
 import { processDueJobs } from "../../src/worker/payments.js";
 import { getEventById, editEvent } from "../../src/domain/events.js";
 import { getTicketByCode, markCheckedIn } from "../../src/domain/tickets.js";
 import { freshPublishedEvent, organizerAId } from "../helpers/events.js";
+import { seed, SEED_ACCOUNTS } from "../../src/db/seed.js";
+import { loginAs } from "../helpers/organizer.js";
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -100,5 +103,121 @@ describe("F06 — painel (R12)", () => {
     const dashboard = await getDashboard((await getEventById(event.id))!);
     expect(dashboard.revenueCents).toBe(10_000 + 10_000 + 15_000);
     expect(dashboard.confirmed).toBe(3);
+  });
+
+  it("cross-feature F03->F06: receita conta so confirmados — pendente e recusado ficam de fora", async () => {
+    const organizerId = await organizerAId();
+    const event = await freshPublishedEvent(organizerId, {
+      capacity: 5,
+      priceCents: 10_000,
+    });
+
+    await confirm(event.id, "ok@example.com");
+
+    const declined = await purchaseTicket({
+      eventId: event.id,
+      buyerEmail: "decl@example.com",
+      cardNumber: "4000000000000002",
+      channel: "storefront",
+    });
+    expect(declined.kind).toBe("created");
+    for (let attempt = 0; attempt < 20; attempt++) {
+      await sleep(100);
+      await processDueJobs();
+    }
+
+    // Cartao de aprovacao lenta (30-40s reais): fica pendente na janela do teste,
+    // nunca drenado depois daqui — e isso que prova que "pendente" fica de fora da receita.
+    const pending = await purchaseTicket({
+      eventId: event.id,
+      buyerEmail: "slow@example.com",
+      cardNumber: "4000000000000003",
+      channel: "storefront",
+    });
+    expect(pending.kind).toBe("created");
+
+    const dashboard = await getDashboard((await getEventById(event.id))!);
+    expect(dashboard.confirmed).toBe(1);
+    expect(dashboard.pending).toBe(1);
+    expect(dashboard.revenueCents).toBe(10_000);
+  });
+});
+
+describe("F06 — isolamento do painel (R13, cross-feature F02→F06)", () => {
+  it("cross-feature F02->F06: painel de A nao vaza para B, participante nem visitante", async () => {
+    const app = await buildApp();
+    await seed();
+    const organizerId = await organizerAId();
+    const event = await freshPublishedEvent(organizerId, {
+      capacity: 5,
+      priceCents: 10_000,
+      name: `Evento Secreto de A ${Date.now()}`,
+    });
+
+    await confirm(event.id, "a@example.com");
+    const second = await confirm(event.id, "b@example.com");
+    const ticket = await getTicketByCode(second.code);
+    await markCheckedIn(ticket!.id);
+
+    const cookieA = await loginAs(
+      app,
+      SEED_ACCOUNTS.organizerA.email,
+      SEED_ACCOUNTS.organizerA.password,
+    );
+    const cookieB = await loginAs(
+      app,
+      SEED_ACCOUNTS.organizerB.email,
+      SEED_ACCOUNTS.organizerB.password,
+    );
+    const cookieParticipant = await loginAs(
+      app,
+      SEED_ACCOUNTS.participant.email,
+      SEED_ACCOUNTS.participant.password,
+    );
+
+    const asB = await app.inject({
+      method: "GET",
+      url: `/organizer/events/${event.id}`,
+      headers: { cookie: cookieB },
+    });
+    const nonexistent = await app.inject({
+      method: "GET",
+      url: "/organizer/events/evt_naoexiste",
+      headers: { cookie: cookieB },
+    });
+    expect(asB.statusCode).toBe(404);
+    expect(asB.statusCode).toBe(nonexistent.statusCode);
+    expect(asB.body).not.toContain(event.name);
+    expect(asB.body).not.toContain("Confirmados");
+    expect(asB.body).not.toContain("Receita");
+
+    const asParticipant = await app.inject({
+      method: "GET",
+      url: `/organizer/events/${event.id}`,
+      headers: { cookie: cookieParticipant },
+    });
+    expect(asParticipant.statusCode).not.toBe(200);
+    expect(asParticipant.body).not.toContain(event.name);
+    expect(asParticipant.body).not.toContain("Confirmados");
+
+    const asVisitor = await app.inject({
+      method: "GET",
+      url: `/organizer/events/${event.id}`,
+    });
+    expect(asVisitor.statusCode).not.toBe(200);
+    expect(asVisitor.body).not.toContain(event.name);
+    expect(asVisitor.body).not.toContain("Confirmados");
+
+    // controle: o dono VÊ os números — sem isto, uma rota quebrada para todos passaria
+    const asA = await app.inject({
+      method: "GET",
+      url: `/organizer/events/${event.id}`,
+      headers: { cookie: cookieA },
+    });
+    expect(asA.statusCode).toBe(200);
+    expect(asA.body).toContain("Confirmados: 2");
+    expect(asA.body).toContain(event.name);
+
+    await app.close();
   });
 });
