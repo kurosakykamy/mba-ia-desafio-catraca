@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildApp } from "../../src/app.js";
 import {
   cancelEvent,
+  createEvent,
   editEvent,
   getEventById,
   publishEvent,
@@ -251,3 +252,53 @@ async function loginCookie(
   const header = Array.isArray(raw) ? raw[0] : raw;
   return header!.split(";")[0]!;
 }
+
+describe("F06 — pre-condicao de cancelamento (cross-feature F02→F06)", () => {
+  it("pre-condicao de cancelamento: rascunho da 409 e evento alheio da 404", async () => {
+    const app = await buildApp();
+    const organizerId = await organizerAId();
+
+    const draft = await createEvent(organizerId, {
+      name: `Rascunho nao cancelavel ${Date.now()}`,
+      startsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      venue: "Arena de Teste",
+      capacity: 5,
+      priceCents: 10_000,
+    });
+    const draftCancel = await app.inject({
+      method: "POST",
+      url: `/organizer/events/${draft.id}/cancel`,
+      headers: {
+        cookie: await loginCookie(
+          app,
+          "organizador.a@catraca.dev",
+          "catraca123",
+        ),
+      },
+    });
+    expect(draftCancel.statusCode).toBe(409);
+
+    const published = await freshPublishedEvent(organizerId, { capacity: 5 });
+    const cookieB = await loginCookie(
+      app,
+      "organizador.b@catraca.dev",
+      "catraca123",
+    );
+    const foreignCancel = await app.inject({
+      method: "POST",
+      url: `/organizer/events/${published.id}/cancel`,
+      headers: { cookie: cookieB },
+    });
+    const nonexistent = await app.inject({
+      method: "POST",
+      url: "/organizer/events/evt_naoexiste/cancel",
+      headers: { cookie: cookieB },
+    });
+    expect(foreignCancel.statusCode).toBe(404);
+    expect(foreignCancel.statusCode).toBe(nonexistent.statusCode);
+
+    expect((await getEventById(published.id))!.status).toBe("published");
+
+    await app.close();
+  });
+});
