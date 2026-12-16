@@ -29,7 +29,16 @@ produto subindo com a seed carregada.
 | Página de gestão com endereço próprio (R04)                                                    | F02-C7                 |
 | Isolamento entre organizadores, inclusive por URL direta (R13)                                 | F02-C8                 |
 | Cross-feature F01→F02 (sessão/papel de organizador habilita criar/gerenciar evento)            | F02-C9                 |
+| Cross-feature F02→F06 (a página de gestão só exibe o painel ao organizador dono; outro organizador, mesmo com o endereço direto, não vê nenhum número) | F02-C8 |
 
 Nota: "rascunho não aparece na vitrine nem aceita compra" e "publicado aparece na vitrine" (parte
 do mesmo bullet do PRD que cobre R02) são responsabilidade do contrato de F03, que é quem
 implementa a vitrine e o motor de compra.
+
+Nota sobre o cross-feature F02→F06: o painel (F06) vive dentro da mesma página de gestão cujo
+isolamento `F02-C8` já verifica — o guard de `GET /organizer/events/:id` responde `404` a quem não
+é o dono antes de o painel ser renderizado, então não há número do painel a vazar separadamente do
+restante da página. A prova automatizada com números reais (evento publicado, 2 confirmados, 1
+check-in; acesso pelo organizador B, pelo participante da seed e por visitante deslogado) está em
+`tests/integration/dashboard.test.ts` → `cross-feature F02->F06: painel de A nao vaza para B,
+participante nem visitante`.

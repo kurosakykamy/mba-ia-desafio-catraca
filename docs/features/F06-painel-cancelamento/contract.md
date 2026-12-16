@@ -32,3 +32,10 @@ Mesmos de F01-F05 (já avaliadas). Produto no ar via `npm run up`/`scripts/up.sh
 | Números do painel batem com o estado real dos ingressos (R12)           | F06-C8               |
 | Cross-feature F04→F06                                                   | F06-C9               |
 | Cross-feature F05→F06                                                   | F06-C10              |
+| Cross-feature F03→F06 (a receita do painel soma o preço vigente na compra apenas dos confirmados; pendentes e recusados não entram) | F06-C3 |
+
+Nota sobre o cross-feature F03→F06: `F06-C3` já exercita o cenário inteiro (dois ingressos a
+R$ 100,00, mudança de preço, um a R$ 150,00, receita R$ 350,00 — só confirmados somam, pelo preço
+de cada compra). A prova automatizada de que pendente e recusado ficam de fora está em
+`tests/integration/dashboard.test.ts` → `cross-feature F03->F06: receita conta so confirmados —
+pendente e recusado ficam de fora`.
