@@ -6,6 +6,7 @@ package-lock.json
 # formatador do produto.
 openspec/
 .claude/
+docs/superpowers/
 
 # Relatórios de avaliação são imutáveis uma vez commitados — o formatador nunca os toca.
 docs/features/**/evaluations/**

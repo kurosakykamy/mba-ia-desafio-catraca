@@ -51,8 +51,9 @@ describe("Especificação — invariantes do brief sobre PRD e contratos", () =>
 
   it("cada regra R01..R13 e citada em pelo menos um criterio do PRD", () => {
     const prd = readDoc("docs/prd.md");
-    const missing = Array.from({ length: 13 }, (_, i) =>
-      `R${String(i + 1).padStart(2, "0")}`,
+    const missing = Array.from(
+      { length: 13 },
+      (_, i) => `R${String(i + 1).padStart(2, "0")}`,
     ).filter((rule) => !prd.includes(rule));
 
     expect(missing).toEqual([]);
@@ -60,7 +61,10 @@ describe("Especificação — invariantes do brief sobre PRD e contratos", () =>
 
   it("todo caminho de relatorio em state.json existe e toda feature esta concluida", () => {
     const state = JSON.parse(readDoc("docs/state.json")) as {
-      features: Record<string, { status: string; latestEvaluationReport: string }>;
+      features: Record<
+        string,
+        { status: string; latestEvaluationReport: string }
+      >;
     };
 
     for (const [id, feature] of Object.entries(state.features)) {

@@ -21,15 +21,15 @@ produto subindo com a seed carregada.
 
 ## Mapeamento de critérios do PRD (F02)
 
-| Critério do PRD                                                                                | Item(ns) do contrato   |
-| ---------------------------------------------------------------------------------------------- | ---------------------- |
-| Evento exige nome, início futuro, local, lotação ≥ 1, preço > 0 (R01)                          | F02-C1, F02-C2, F02-C3 |
-| Evento nasce rascunho e publicar transiciona (R02)                                             | F02-C1, F02-C4         |
-| Lotação nunca menor que as ocupadas; aumentar é aceito; preço novo vale daqui pra frente (R03) | F02-C5, F02-C6         |
-| Página de gestão com endereço próprio (R04)                                                    | F02-C7                 |
-| Isolamento entre organizadores, inclusive por URL direta (R13)                                 | F02-C8                 |
-| Cross-feature F01→F02 (sessão/papel de organizador habilita criar/gerenciar evento)            | F02-C9                 |
-| Cross-feature F02→F06 (a página de gestão só exibe o painel ao organizador dono; outro organizador, mesmo com o endereço direto, não vê nenhum número) | F02-C8 |
+| Critério do PRD                                                                                                                                        | Item(ns) do contrato   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
+| Evento exige nome, início futuro, local, lotação ≥ 1, preço > 0 (R01)                                                                                  | F02-C1, F02-C2, F02-C3 |
+| Evento nasce rascunho e publicar transiciona (R02)                                                                                                     | F02-C1, F02-C4         |
+| Lotação nunca menor que as ocupadas; aumentar é aceito; preço novo vale daqui pra frente (R03)                                                         | F02-C5, F02-C6         |
+| Página de gestão com endereço próprio (R04)                                                                                                            | F02-C7                 |
+| Isolamento entre organizadores, inclusive por URL direta (R13)                                                                                         | F02-C8                 |
+| Cross-feature F01→F02 (sessão/papel de organizador habilita criar/gerenciar evento)                                                                    | F02-C9                 |
+| Cross-feature F02→F06 (a página de gestão só exibe o painel ao organizador dono; outro organizador, mesmo com o endereço direto, não vê nenhum número) | F02-C8                 |
 
 Nota: "rascunho não aparece na vitrine nem aceita compra" e "publicado aparece na vitrine" (parte
 do mesmo bullet do PRD que cobre R02) são responsabilidade do contrato de F03, que é quem

@@ -21,18 +21,18 @@ Mesmos de F01-F05 (já avaliadas). Produto no ar via `npm run up`/`scripts/up.sh
 
 ## Mapeamento de critérios do PRD (F06)
 
-| Critério do PRD                                                         | Item(ns) do contrato |
-| ----------------------------------------------------------------------- | -------------------- |
-| Painel: confirmados, pendentes, check-ins, vagas disponíveis (R05, R12) | F06-C1, F06-C2       |
-| Receita pelo preço vigente em cada compra, só confirmados (R03, R12)    | F06-C3               |
-| Cancelamento transiciona ingressos em até 10s (R11)                     | F06-C4               |
-| Cancelamento é irreversível (R11)                                       | F06-C5               |
-| Evento cancelado sai de circulação e não vende mais (R11)               | F06-C6               |
-| Resposta tardia do gateway não muda status fechado (R11)                | F06-C7               |
-| Números do painel batem com o estado real dos ingressos (R12)           | F06-C8               |
-| Cross-feature F04→F06                                                   | F06-C9               |
-| Cross-feature F05→F06                                                   | F06-C10              |
-| Cross-feature F03→F06 (a receita do painel soma o preço vigente na compra apenas dos confirmados; pendentes e recusados não entram) | F06-C3 |
+| Critério do PRD                                                                                                                     | Item(ns) do contrato |
+| ----------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Painel: confirmados, pendentes, check-ins, vagas disponíveis (R05, R12)                                                             | F06-C1, F06-C2       |
+| Receita pelo preço vigente em cada compra, só confirmados (R03, R12)                                                                | F06-C3               |
+| Cancelamento transiciona ingressos em até 10s (R11)                                                                                 | F06-C4               |
+| Cancelamento é irreversível (R11)                                                                                                   | F06-C5               |
+| Evento cancelado sai de circulação e não vende mais (R11)                                                                           | F06-C6               |
+| Resposta tardia do gateway não muda status fechado (R11)                                                                            | F06-C7               |
+| Números do painel batem com o estado real dos ingressos (R12)                                                                       | F06-C8               |
+| Cross-feature F04→F06                                                                                                               | F06-C9               |
+| Cross-feature F05→F06                                                                                                               | F06-C10              |
+| Cross-feature F03→F06 (a receita do painel soma o preço vigente na compra apenas dos confirmados; pendentes e recusados não entram) | F06-C3               |
 
 Nota sobre o cross-feature F03→F06: `F06-C3` já exercita o cenário inteiro (dois ingressos a
 R$ 100,00, mudança de preço, um a R$ 150,00, receita R$ 350,00 — só confirmados somam, pelo preço
