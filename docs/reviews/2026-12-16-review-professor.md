@@ -15,5 +15,5 @@
 
 ## Correção
 
-Ver  (local, fora
+Ver docs/superpowers/plans/2026-12-16-mapeamento-cross-feature-f02-f06-f03-f06.md (local, fora
 do git) para o plano de correção completo.
