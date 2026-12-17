@@ -24,5 +24,10 @@ em diferentes status (pendente, confirmado, confirmado+check-in).
 | ------------------------------------------------ | -------------------------------------- |
 | Ordem exata das 5 mensagens de R10               | F05-C1, F05-C2, F05-C3, F05-C4, F05-C5 |
 | Check-in marca `checked_in` sem alterar `status` | F05-C6                                 |
-| Cross-feature F02→F05                            | F05-C7                                 |
+| Cross-feature F02→F05                            | F05-C2, F05-C7                         |
 | Cross-feature F03→F05                            | F05-C8                                 |
+
+Nota sobre o cross-feature F02→F05: o texto do critério #5 do PRD ("um código de outro evento
+resulta em `Ingresso inválido para este evento`") é exatamente `F05-C2`; `F05-C7` prova a outra
+metade da aresta — o isolamento da própria página de gestão onde o check-in vive (organizador B
+não acessa o check-in do evento de A).
